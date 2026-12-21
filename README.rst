@@ -65,6 +65,9 @@ the community. Read more about what this means in particular
 Example Code
 ************
 
+For standalone scripts you can run in any order, see the
+`examples guide <tinydb-examples/README.en.md>`_.
+
 .. code-block:: python
 
     >>> from tinydb import TinyDB, Query

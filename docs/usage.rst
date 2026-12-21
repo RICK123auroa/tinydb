@@ -355,22 +355,42 @@ Data access and modification
 Upserting data
 ..............
 
-In some cases you'll need a mix of both ``update`` and ``insert``: ``upsert``.
-This operation is provided a document and a query. If it finds any documents
-matching the query, they will be updated with the data from the provided document.
-On the other hand, if no matching document is found, it inserts the provided
-document into the table:
+Use ``upsert`` when you want to update every document that matches a condition,
+but insert a new document if none match. Here ``match_john`` is a query
+condition, not a table or a retrieved document. Both calls use the default table:
 
->>> db.upsert({'name': 'John', 'logged-in': True}, User.name == 'John')
+>>> from tinydb import Query, TinyDB
+>>> from tinydb.storages import MemoryStorage
+>>> match_john = Query().name == 'John'
+>>> with TinyDB(storage=MemoryStorage) as db:
+...     db.upsert({'name': 'John', 'active': False}, match_john)
+...     db.upsert({'name': 'John', 'active': True}, match_john)
+...     db.all()
+[1]
+[1]
+[{'name': 'John', 'active': True}]
 
-This will update all users with the name John to have ``logged-in`` set to ``True``.
-If no matching user is found, a new document is inserted with both the name set
-and the ``logged-in`` flag.
+Each call returns the affected document IDs. Both calls return ``[1]`` because
+only one John exists here; matching by name does not make names unique.
 
-To use the ID of the document as matching criterion a :class:`~tinydb.table.Document`
-with ``doc_id`` is passed instead of a query:
+If you know the document ID, pass a :class:`~tinydb.table.Document` with that
+``doc_id`` instead of a query. The first call below inserts ID 12. The second
+updates the same document without having to repeat its name:
 
->>> db.upsert(Document({'name': 'John', 'logged-in': True}, doc_id=12))
+>>> from tinydb import TinyDB
+>>> from tinydb.storages import MemoryStorage
+>>> from tinydb.table import Document
+>>> with TinyDB(storage=MemoryStorage) as db:
+...     db.upsert(Document({'name': 'John'}, doc_id=12))
+...     db.upsert(Document({'active': True}, doc_id=12))
+...     db.get(doc_id=12)
+[12]
+[12]
+{'name': 'John', 'active': True}
+
+Download either standalone example: :download:`upsert by condition
+<../tinydb-examples/05_upsert.py>` or :download:`upsert by document ID
+<../tinydb-examples/09_upsert_by_id.py>`.
 
 Retrieving data
 ...............
